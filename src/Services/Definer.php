@@ -52,7 +52,7 @@ class Definer{
        $sensor_fields = [
         'powerSocket' => ['voltage','current','factor','power','power_sum','state'],
         'doorSensor' => ['DOOR_OPEN_STATUS','BAT_V','DOOR_OPEN_TIMES','LAST_DOOR_OPEN_DURATION','ALARM','MOD'],
-        'temperatureSensor' => ['TempC_SHT','Hum_SHT','TempC_DS','Ext','Systimestamp'],
+        'temperatureSensor' => ['T  empC_SHT','Hum_SHT','TempC_DS','Ext','Systimestamp'],
         'motionSensor' => ['motion','battery_volt','tamper','count','time']
     ];
     return $sensor_fields;
