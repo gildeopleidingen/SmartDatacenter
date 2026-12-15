@@ -5,6 +5,7 @@ use App\Services\DBParser;
 use App\Services\Definer;
 use App\Services\DeviceStateService;
 use App\Services\RelayDownlinkService;
+use App\Services\WarningSystem;
 
 class DashboardController {
     public function index() {
@@ -47,11 +48,15 @@ class DashboardController {
         $payload = json_decode(file_get_contents('php://input'), true);
         $state = (int) ($payload['door_status'] ?? 0);
 
-        $deviceStateService = new DeviceStateService();
-        $deviceStateService->updateBusylight($state);
+        $warningSystem = new WarningSystem();
+        $result = $warningSystem->updateFromDoorState($state);
 
         header('Content-Type: application/json');
-        echo json_encode(['status' => 'ok', 'door_status' => $state]);
+        echo json_encode([
+            'status' => 'ok',
+            'door_status' => $state,
+            'alarm' => $result['alarm'],
+        ]);
     }
 
     public function browserTest() {

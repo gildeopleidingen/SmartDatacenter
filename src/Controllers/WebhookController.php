@@ -5,6 +5,8 @@ use App\Services\DBParser;
 use App\Services\DeviceStateService;
 use App\Services\DownlinkService;
 use App\Services\RelayDownlinkService;
+use App\Services\WarningSystem;
+use App\Models\DeviceModels\Busylight;
 
 use Dotenv\Dotenv;
 
@@ -29,18 +31,26 @@ class WebhookController {
         $parser = new DBParser();
         $parser->parseDataToDB($id, $payload);
 
-        if (is_array($payload) && array_key_exists('ALARM', $payload)) {
-            $alarm = (int) $payload['ALARM'];
-            $relayResult = RelayDownlinkService::setFromAlarm($alarm);
-            error_log("Relay downlink result: " . json_encode($relayResult));
-        }
-
         if (is_array($payload) && array_key_exists('DOOR_OPEN_STATUS', $payload)) {
             error_log("Door sensor detected! Door status: " . $payload['DOOR_OPEN_STATUS']);
             $deviceState = new DeviceStateService();
-            $result = $deviceState->updateBusylight();
-            error_log("updateBusylight result: " . json_encode($result));
+            $doorState = (int) $deviceState->getDoorState();
+
+            $busylight = new Busylight();
+            $currentColor = $busylight->getCurrentColor();
+            if ($doorState === 1 && $currentColor && (int) $currentColor['state'] === 2) {
+                $doorState = 2;
+            }
+
+            $warningSystem = new WarningSystem();
+            $result = $warningSystem->updateFromDoorState($doorState);
+            error_log("WarningSystem result: " . json_encode($result));
         } else {
+            if (is_array($payload) && array_key_exists('ALARM', $payload)) {
+                $alarm = (int) $payload['ALARM'];
+                $relayResult = RelayDownlinkService::setFromAlarm($alarm);
+                error_log("Relay downlink result: " . json_encode($relayResult));
+            }
             error_log("Payload is not array or missing DOOR_OPEN_STATUS");
         }
 
