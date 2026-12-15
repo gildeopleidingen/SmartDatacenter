@@ -42,7 +42,7 @@ class Definer{
             'motion' => 'Motion',
             'battery_volt' => 'Battery Voltage (V)',
             'tamper' => 'Tamper',
-            'count' => 'Counter',
+            'count' => 'Count Vandaag',
             'time' => 'Time',
             'button' => 'Test Button'
         ];
