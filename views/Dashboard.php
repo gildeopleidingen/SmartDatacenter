@@ -98,28 +98,8 @@ function updateDoorCards() {
       const elapsed = sensorState === 0
         ? 0
         : Date.now() - (doorOpenSince.get(deviceId) ?? Date.now());
-      timerValue.textContent = `= ${formatDoorOpenTime(elapsed)}`;
+      timerValue.textContent = formatDoorOpenTime(elapsed);
     }
-  });
-}
-
-function updateDoorOpenTimers() {
-  const now = Date.now();
-  document.querySelectorAll('[data-door-card]').forEach(card => {
-    const timer = card.querySelector('[data-door-open-timer]');
-    const deviceId = card.dataset.deviceId;
-    const sensorState = card.dataset.doorState;
-
-    if (!timer || !deviceId || sensorState === '0') {
-      return;
-    }
-
-    if (!doorOpenSince.has(deviceId)) {
-      doorOpenSince.set(deviceId, now);
-    }
-
-    const openSeconds = Math.floor((now - doorOpenSince.get(deviceId)) / 1000);
-    timer.textContent = `${openSeconds} s`;
   });
 }
 
@@ -223,7 +203,6 @@ async function refreshDoorState() {
 document.addEventListener('DOMContentLoaded', () => {
   setDoorStatus(initialDoorState);
   updateDoorCards();
-  updateDoorOpenTimers();
   setInterval(refreshDoorState, 2000);
   setInterval(refreshDashboardData, 1000);
   setInterval(updateDoorCards, 1000);
@@ -242,7 +221,6 @@ async function refreshDashboardData() {
     }
     document.getElementById('dashboard-data').innerHTML = await response.text();
     updateDoorCards();
-    updateDoorOpenTimers();
   } catch (error) {
     console.error('Failed to refresh dashboard data:', error);
   } finally {
