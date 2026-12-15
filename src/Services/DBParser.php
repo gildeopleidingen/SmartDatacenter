@@ -63,26 +63,26 @@ class DBParser {
         return $card_info;
     }
 
-        private function getCountVandaag($ttn_id): int {
-       
-        $offset = (int) $this->pdo->query("SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), NOW())")->fetchColumn();
-        $middernacht = new \DateTime('today', new \DateTimeZone('Europe/Amsterdam'));
-        $start = gmdate('Y-m-d H:i:s', $middernacht->getTimestamp() + $offset);
+        private function getCountVandaag($ttn_id): int
+        {
+            $offset = (int) $this->pdo->query("SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), NOW())")->fetchColumn();
+            $middernacht = new \DateTime('today', new \DateTimeZone('Europe/Amsterdam'));
+            $start = gmdate('Y-m-d H:i:s', $middernacht->getTimestamp() + $offset);
 
-        $van = "FROM activity a JOIN device d ON a.device_ID = d.ID WHERE d.deviceID = :id";
+            $van = "FROM activity a JOIN device d ON a.device_ID = d.ID WHERE d.deviceID = :id";
 
-        
-        $stmt = $this->pdo->prepare("SELECT a.data $van AND a.dateTime < :start ORDER BY a.dateTime DESC, a.ID DESC LIMIT 20");
-        $stmt->execute([':id' => $ttn_id, ':start' => $start]);
-        $vorige = $this->leesCounts($stmt->fetchAll(PDO::FETCH_COLUMN));
+            // Laatste meting voor middernacht
+            $stmt = $this->pdo->prepare("SELECT a.data $van AND a.dateTime < :start ORDER BY a.dateTime DESC, a.ID DESC LIMIT 20");
+            $stmt->execute([':id' => $ttn_id, ':start' => $start]);
+            $vorige = $this->leesCounts($stmt->fetchAll(PDO::FETCH_COLUMN));
 
-        
-        $stmt = $this->pdo->prepare("SELECT a.data $van AND a.dateTime >= :start ORDER BY a.dateTime, a.ID");
-        $stmt->execute([':id' => $ttn_id, ':start' => $start]);
-        $vandaag = $this->leesCounts($stmt->fetchAll(PDO::FETCH_COLUMN));
+            // Alle metingen van vandaag
+            $stmt = $this->pdo->prepare("SELECT a.data $van AND a.dateTime >= :start ORDER BY a.dateTime, a.ID");
+            $stmt->execute([':id' => $ttn_id, ':start' => $start]);
+            $vandaag = $this->leesCounts($stmt->fetchAll(PDO::FETCH_COLUMN));
 
-        return MotionSensor::dagTotaal(array_merge(array_slice($vorige, 0, 1), $vandaag));
-    }
+            return MotionSensor::dagTotaal(array_merge(array_slice($vorige, 0, 1), $vandaag));
+        }
 
     private function leesCounts(array $rijen): array {
         $counts = [];
