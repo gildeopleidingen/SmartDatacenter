@@ -1,0 +1,7 @@
+CREATE TABLE `WarningSystem` (
+    `ID` INT NOT NULL AUTO_INCREMENT,
+    `device_ID` INT NOT NULL,
+    `Time` DATETIME(6) NOT NULL,
+    `Value` INT NOT NULL,
+    PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
