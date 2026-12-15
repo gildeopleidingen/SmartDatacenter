@@ -1,0 +1,90 @@
+.sensor-card {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 1.25rem;
+    border: 2px solid;
+    border-radius: 0.75rem;
+    color: #fff;
+}
+
+.sensor-card__title {
+    max-width: 100%;
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.sensor-card__body {
+    display: flex;
+    min-width: 0;
+    width: 100%;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+}
+
+.sensor-card__icon {
+    flex: 0 0 auto;
+}
+
+.sensor-card__icon img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
+.sensor-card__icon--small {
+    width: 5rem;
+}
+
+.sensor-card__icon--large {
+    width: 8rem;
+}
+
+.sensor-card__values {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sensor-card__item {
+    min-width: 0;
+}
+
+.sensor-card__label {
+    display: block;
+    color: #d1d5db;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.sensor-card__value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.sensor-card--min-h-300 {
+    min-height: 300px;
+}
+
+.sensor-card__value--door {
+    font-size: 1.125rem;
+}

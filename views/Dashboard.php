@@ -17,6 +17,7 @@
         .card-dot { width: 12px; height: 12px; border-radius: 9999px; background: #1E40AF; border: 3px solid white; }
     </style>
     <link rel="icon" href="/img/favicon.svg" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="/dashboard-cards.css?v=<?= filemtime(__DIR__ . '/../public/dashboard-cards.css') ?>">
 </head>
 <body class="min-h-screen text-white">
 <div class="body_wrapper">
@@ -89,7 +90,7 @@ function updateDoorCards() {
     }
     const statusValue = card.querySelector('[data-door-state-val]');
     if (statusValue) {
-      statusValue.textContent = `= ${statusLabel}`;
+      statusValue.textContent = statusLabel;
     }
 
     const timerValue = card.querySelector('[data-door-open-timer]');
@@ -97,7 +98,7 @@ function updateDoorCards() {
       const elapsed = sensorState === 0
         ? 0
         : Date.now() - (doorOpenSince.get(deviceId) ?? Date.now());
-      timerValue.textContent = `= ${formatDoorOpenTime(elapsed)}`;
+      timerValue.textContent = formatDoorOpenTime(elapsed);
     }
   });
 }
