@@ -14,3 +14,4 @@ $router->post('/api/door-alarm', DashboardController::class, 'doorAlarm');
 $router->get('/api/status', WebhookController::class, 'status');
 
 $router->post('/api/webhook/ttn', WebhookController::class, 'handle');
+
