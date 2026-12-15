@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Services\DBParser;
 use App\Services\DeviceStateService;
 use App\Services\DownlinkService;
+use App\Services\RelayDownlinkService;
 
 use Dotenv\Dotenv;
 
@@ -27,6 +28,12 @@ class WebhookController {
 
         $parser = new DBParser();
         $parser->parseDataToDB($id, $payload);
+
+        if (is_array($payload) && array_key_exists('ALARM', $payload)) {
+            $alarm = (int) $payload['ALARM'];
+            $relayResult = RelayDownlinkService::setFromAlarm($alarm);
+            error_log("Relay downlink result: " . json_encode($relayResult));
+        }
 
         if (is_array($payload) && array_key_exists('DOOR_OPEN_STATUS', $payload)) {
             error_log("Door sensor detected! Door status: " . $payload['DOOR_OPEN_STATUS']);
