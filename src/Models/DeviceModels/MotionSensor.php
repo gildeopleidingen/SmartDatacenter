@@ -6,7 +6,7 @@ use App\Models\Sensor;
 class MotionSensor extends Sensor
 {
    
-    private const MaxStap = 500;
+    private const MAX_STAP = 500;
 
     public $battery_volt;
     public $button;
@@ -25,10 +25,10 @@ class MotionSensor extends Sensor
         foreach ($counts as $count) {
             if ($vorige !== null) {
                 $verschil = $count - $vorige;
-
-                if ($verschil >= 0 && $verschil <= self::MaxStap) {
+                // grotere sprong tussen twee metingen = foutieve meting
+                if ($verschil >= 0 && $verschil <= self::MAX_STAP) {
                     $totaal += $verschil;
-                } elseif ($verschil < 0 && $count <= self::MaxStap) {
+                } elseif ($verschil < 0 && $count <= self::MAX_STAP) {
                     $totaal += $count;
                 }
             }
