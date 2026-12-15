@@ -17,6 +17,7 @@
         .card-dot { width: 12px; height: 12px; border-radius: 9999px; background: #1E40AF; border: 3px solid white; }
     </style>
     <link rel="icon" href="/img/favicon.svg" sizes="any" type="image/svg+xml">
+    <link rel="stylesheet" href="/dashboard-cards.css?v=<?= filemtime(__DIR__ . '/../public/dashboard-cards.css') ?>">
 </head>
 <body class="min-h-screen text-white">
 <div class="body_wrapper">
@@ -79,8 +80,28 @@ function updateDoorCards() {
     }
     const statusValue = card.querySelector('[data-door-state-val]');
     if (statusValue) {
-      statusValue.textContent = `= ${statusLabel}`;
+      statusValue.textContent = statusLabel;
     }
+  });
+}
+
+function updateDoorOpenTimers() {
+  const now = Date.now();
+  document.querySelectorAll('[data-door-card]').forEach(card => {
+    const timer = card.querySelector('[data-door-open-timer]');
+    const deviceId = card.dataset.deviceId;
+    const sensorState = card.dataset.doorState;
+
+    if (!timer || !deviceId || sensorState === '0') {
+      return;
+    }
+
+    if (!doorOpenSince.has(deviceId)) {
+      doorOpenSince.set(deviceId, now);
+    }
+
+    const openSeconds = Math.floor((now - doorOpenSince.get(deviceId)) / 1000);
+    timer.textContent = `${openSeconds} s`;
   });
 }
 
@@ -184,7 +205,9 @@ async function refreshDoorState() {
 document.addEventListener('DOMContentLoaded', () => {
   setDoorStatus(initialDoorState);
   updateDoorCards();
+  updateDoorOpenTimers();
   setInterval(refreshDoorState, 2000);
+  setInterval(updateDoorOpenTimers, 1000);
   setInterval(refreshDashboardData, 2000);
 });
 
@@ -201,6 +224,7 @@ async function refreshDashboardData() {
     }
     document.getElementById('dashboard-data').innerHTML = await response.text();
     updateDoorCards();
+    updateDoorOpenTimers();
   } catch (error) {
     console.error('Failed to refresh dashboard data:', error);
   } finally {
